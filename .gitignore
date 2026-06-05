@@ -1,0 +1,47 @@
+# macOS and local application state
+.DS_Store
+**/.DS_Store
+.obsidian/
+**/.obsidian/
+
+# Obsidian Web Clipper inbox
+Clippings/
+Clipping/
+
+# Local archives
+.archive/
+
+# Generated artifacts and temporary output
+output/*
+!output/README.md
+!output/.gitkeep
+!output/drafts/
+output/drafts/*
+!output/drafts/.gitkeep
+!output/reports/
+output/reports/*
+!output/reports/.gitkeep
+outputs/
+
+# Raw/source files often contain private data.
+# Public template keeps only neutral raw placeholders.
+raw/inbox/
+raw/sources/
+raw/**
+!raw/
+!raw/README.md
+!raw/.gitkeep
+
+# Runtime logs often contain private context.
+/logs/
+agent/logs/*.md
+!agent/logs/README.md
+!agent/logs/.gitkeep
+projects/*/logs/*.md
+
+# Project layers contain user or business data by default.
+# Public repository keeps only the neutral template.
+projects/*
+!projects/index.md
+!projects/_template/
+!projects/_template/**
