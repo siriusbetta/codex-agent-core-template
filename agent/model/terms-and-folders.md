@@ -145,10 +145,23 @@ Agent Core / infrastructure planning живёт в `agent/planning.md` и `agent
 Папка Markdown-файлов, открытая в Obsidian для чтения, навигации и просмотра связей.
 
 ## AI host
-Среда, через которую пользователь запускает Agent Core: например Codex app или Claude Cowork.
+Среда, через которую пользователь запускает Agent Core: например Codex app или Claude Cowork; опционально другой AI host при подтверждённой доступности и совместимости, включая DeepSeek в активном профиле `deepseek-led`.
+
+## Execution Profile
+Опциональный протокол режима исполнения, зарегистрированный в каноническом реестре Agent Core (`agent/index.md`) и подключаемый к Project Layer через `project-context.md`. Профиль не входит в Boot Pack, не отменяет Agent Core и не расширяет разрешения. Execution Profile определяет режим и роли, но не меняет фактический AI host. При несовместимом фактическом AI host профиль не активируется; агент не имитирует другой host, не запускает внешний AI host автоматически, сообщает о несовместимости и предлагает согласованный переход.
+
+Состояния: `Registered` — профиль зарегистрирован в реестре, без подключения или активации; `Enabled` — зарегистрирован и явно подключён к выбранному Project Layer через `project-context.md` с `enabled: true`; `Active` — Enabled, явно выбран пользователем для текущей сессии, чтение согласовано, текущий AI host совместим, конфликтов с Agent Core нет. Enabled не означает Active; при `enabled: false` профиль не Enabled/Active; при отсутствии профиля действует штатный режим. Active не переносится автоматически в следующую сессию; смена active project деактивирует профиль предыдущего проекта; деактивация сессии не меняет `project-context.md`; постоянное отключение — отдельное согласованное изменение проектной конфигурации.
+
+Параметры `project-context.md` должны совпадать с канонической регистрацией; поле `protocol` не разрешает чтение произвольного файла. Неизвестный ID, несовпадение пути/ролей или иных параметров — остановка и решение пользователя. Незарегистрированные протоколы не загружаются автоматически; обход границ Agent Core через конфигурацию запрещён. Канонический пример: `deepseek-led` — [[agent/protocols/deepseek-executor|DeepSeek Executor Protocol]].
+
+## Delegated Worker
+Внешний ИИ-исполнитель ограниченного задания под руководством текущего ответственного основного агента. Он не становится AI Host или источником правил Agent Core. Advisory Worker — опциональная возможность конкретного развёртывания; DeepSeek может использоваться в этом качестве только если он отдельно развёрнут, настроен и разрешён пользователем. Наличие DeepSeek Executor не означает наличия Advisory Worker; отсутствие Worker не блокирует Agent Core; Worker не запускается автоматически. Общая процедура — [[agent/protocols/delegation-protocol|Delegation protocol]], приёмку выполняет текущий ответственный основной агент; конкретная инфраструктурная реализация не входит в Agent Core.
 
 ## host adapter
 Тонкая host-specific прослойка, которая помогает конкретному AI host применить общий Agent Core без дублирования канона правил. Справочник текущих adapters: [[agent/model/host-adapters|Host adapters]].
+
+## platform adapter
+Тонкая платформенно-специфичная инструкция для команд, оболочки, путей и проверок среды. Дополняет Agent Core и AI host adapter, не заменяет их и не входит в Boot Pack. Канонический справочник: [[agent/adapters/README|Platform adapters]].
 
 ## Codex project
 Папка, открытая в Codex app как рабочий проект AI-агента. Для host-neutral правил используется более общий термин: корень текущего vault / подключённая папка проекта.
@@ -179,7 +192,7 @@ Agent Core / infrastructure planning живёт в `agent/planning.md` и `agent
 Logs и research artifacts могут хранить historical/audit context; рабочие правила должны жить в актуальных Agent Core или project files.
 
 ## primary host
-Основной текущий AI host агента сейчас - Codex app.
+Основной AI host штатного режима - Codex app. Execution Profile может задать роль primary host для активного режима при совместимом фактическом AI host; профиль не меняет фактический AI host и не активируется в несовместимом host.
 
 Раннее краткое название `Codex-first` означает только текущий primary host, а не эксклюзивность или непереносимость Agent Core. Дополнительные hosts подключаются через host adapters и не меняют канон Agent Core.
 

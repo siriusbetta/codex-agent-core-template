@@ -7,11 +7,14 @@
 
 Он не вводит новый канон правил и не заменяет `AGENTS.md`, boot protocol, change protocol, logging policy или другие файлы Agent Core. Главный источник обязательных правил остаётся `AGENTS.md`.
 
-`host-adapters.md` является справочником по задаче, а не частью ежедневного Boot Pack для Codex. Читать его нужно, когда задача касается Claude Cowork, host compatibility, переносимости Agent Core или изменения host-specific правил.
+`host-adapters.md` является справочником по задаче, а не частью ежедневного Boot Pack для Codex. Читать его нужно, когда задача касается Claude Cowork, host compatibility, переносимости Agent Core, host-specific правил или Execution Profiles.
+
+Platform-specific команды и проверки среды находятся в `agent/adapters/README.md`; этот файл не содержит shell-команд. `AGENTS.md` остаётся канонической точкой входа; отдельный host-specific entrypoint допустим только как тонкий адаптер.
 
 ## Текущие hosts
-- `Codex app` - основной текущий AI host для работы с этим vault.
+- `Codex app` - основной AI host штатного режима для работы с этим vault.
 - `Claude Cowork` - дополнительный поддерживаемый AI host через `CLAUDE.md`.
+- `DeepSeek` - опциональный AI host, который может использоваться только в явно активированном Execution Profile `deepseek-led` при подтверждённой доступности и совместимости. В штатном режиме DeepSeek может использоваться только как Advisory Worker, если он отдельно развёрнут, настроен и разрешён пользователем. Наличие профиля или протокола не означает доступность DeepSeek.
 - Другие hosts могут быть добавлены позже отдельным adapter-разделом после отдельного решения пользователя.
 
 ## Правило identity
@@ -22,6 +25,15 @@
 Если текущий host - Claude Cowork, сведения о Codex не являются инструкцией имитировать Codex.
 
 Каждый host применяет общий Agent Core через свой adapter, но не меняет identity текущего host.
+
+Execution Profile определяет режим работы и распределение ролей, но не меняет фактический AI host. Активация `deepseek-led` не превращает Codex или Claude в DeepSeek. При несовместимом текущем AI host агент не имитирует другой host, не активирует профиль, не запускает внешний AI host автоматически, сообщает пользователю о несовместимости и предлагает согласованный переход в подходящую среду.
+
+## Execution Profiles
+Общий механизм и lifecycle определены в `AGENTS.md` и `agent/protocols/boot-protocol.md`; здесь только host-применение. Canonical registry — `agent/index.md`. Регистрация (Registered) не означает подключения к проекту или активации; Enabled требует явного подключения через `project-context.md` с `enabled: true`; Active требует Enabled-состояния, явного выбора пользователя для текущей сессии, согласованного чтения, совместимого фактического AI host и отсутствия конфликтов с Agent Core.
+
+- Штатный режим: Codex app — основной AI host; действуют Delegation Protocol и опциональный DeepSeek Advisory Worker.
+- Профиль `deepseek-led`: после выбора Project Layer, явного решения пользователя, согласования чтения и проверки совместимости DeepSeek становится основным рабочим агентом, а Codex — техническим консультантом; фактический AI host при этом не подменяется.
+- Advisory Worker — опциональная возможность конкретного развёртывания. DeepSeek может использоваться как Advisory Worker, только если он отдельно развёрнут, настроен и разрешён пользователем. Отсутствие Advisory Worker не блокирует Agent Core; наличие DeepSeek Executor не означает наличия Advisory Worker. Advisory Worker не запускается автоматически ни при обнаружении профиля, ни при активации `deepseek-led`. Профиль `deepseek-led` не является старым Execution Worker и не заменяет Advisory Worker.
 
 ## Общие инварианты
 Эти инварианты одинаковы для всех hosts:
@@ -38,7 +50,7 @@
 - `Network boundary` - web, MCP, коннекторы и внешние источники не заменяют данные vault и используются только после подтверждения.
 
 ## Codex app
-Codex app является основным текущим AI host.
+Codex app является основным AI host штатного режима.
 
 Как Codex соблюдает инварианты:
 
@@ -74,8 +86,15 @@ Claude Cowork читает нужные procedural skills через `agent/skil
 
 Protected skills в `.agents/skills/**` меняются по тому же правилу, что и для Codex: Claude Cowork может читать их read-only, но не должен применять прямой Write/Edit к skill-файлам. Если требуется изменить protected skill, используется folder-level replacement workflow из `agent/protocols/change-protocol.md`: предложение, baseline/replacement package, ручная замена пользователем и последующая проверка.
 
+## Delegated Worker: DeepSeek
+Этот раздел относится к штатному режиму. В активном Execution Profile `deepseek-led` DeepSeek может выступать primary host при подтверждённой совместимости, а Codex — техническим консультантом.
+DeepSeek Advisory Worker — опциональная возможность конкретного развёртывания. DeepSeek может использоваться как Advisory Worker, только если он отдельно развёрнут, настроен и разрешён пользователем. Наличие протокола DeepSeek Executor не означает наличия Advisory Worker; отсутствие Worker не блокирует Agent Core. Общая процедура, согласования, права и приёмка определены в [[agent/protocols/delegation-protocol|Delegation protocol]]. Конкретная реализация, версии harness/провайдера/модели, бюджеты, лимиты, команда запуска и тестовые результаты не входят в универсальные правила Agent Core и определяются инфраструктурой развёртывания.
+Профиль `deepseek-led` не является старым Execution Worker и не заменяет Advisory Worker. Приёмку результата Worker выполняет текущий ответственный основной агент; участие Codex не предполагается обязательным, если он отсутствует или не определён текущим режимом.
+
 ## Связанные страницы
 - [[agent/protocols/boot-protocol|Boot protocol]]
+- [[agent/protocols/delegation-protocol|Delegation protocol]]
+- [[agent/adapters/README|Platform adapters]]
 - [[agent/model/agent-operating-model|Модель работы агента]]
 - [[agent/model/agent-vs-project|Агент и проект]]
 - [[agent/model/terms-and-folders|Термины и папки]]

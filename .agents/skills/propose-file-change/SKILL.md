@@ -64,7 +64,7 @@ Agent Core change / Project change / Infrastructure change / Output change
 - Если есть риск перезаписи, остановиться и показать конфликт.
 - Если задача смешивает Agent Core, Project, Infrastructure или Output, нужно разделить её на отдельные предложения или явно запросить подтверждение на смешанное изменение.
 - Если изменение затрагивает `.agents/skills/**/SKILL.md`, в предложении нужно явно указать, что это protected skill: ты не будешь редактировать файл напрямую; после подтверждения создашь baseline исходных файлов, подготовишь replacement delivery по `agent/protocols/change-protocol.md` предпочтительно через `output/reports/protected-skill-replacement-YYYY-MM-DD/final-skill-folders/`, а после ручной замены пользователем сверишь итоговые файлы с baseline, replacement artifact и согласованной редактурой.
-- Для крупных изменений напомнить о ручном backup через Finder.
+- Для крупных изменений напомнить о ручном backup через файловый менеджер ОС или другой согласованный backup.
 
 ## Нельзя
 - Подменять proposal фактическим apply.

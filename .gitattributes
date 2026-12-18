@@ -1,0 +1,5 @@
+# Normalize text files to LF for reproducible Windows/POSIX checkouts.
+* text=auto eol=lf
+
+# Binary media assets are not normalized.
+*.png binary

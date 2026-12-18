@@ -35,9 +35,10 @@ one Agent Core -> many project layers
 Template предполагает:
 - локальную папку как source of truth;
 - Markdown-файлы как основной формат знаний;
-- Codex app как основной интерфейс;
+- Codex app как основной интерфейс штатного режима; optional Execution Profiles определяют режим и роли, но не меняют фактический AI host;
 - optional Obsidian для навигации человеком;
 - optional host adapters для других AI hosts;
+- optional platform adapters для Windows/POSIX/WSL/macOS; не входят в Boot Pack;
 - отсутствие внешней automation без явного подтверждения.
 
 ## Почему local-first

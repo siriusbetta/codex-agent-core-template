@@ -1,10 +1,16 @@
 # Codex Agent Core Template
 
-Версия: `v2.0.0`.
+Версия: `v2.1.0`.
 
-Шаблон локального агента для Codex app.
+Шаблон локального агента для Codex app и опциональных совместимых AI hosts.
+
+Происхождение шаблона: `TheMuleA/codex-agent-core-template`; целевой публичный репозиторий установки этой версии: `siriusbetta/codex-agent-core-template`. Указание URL не заявляет GitHub fork relationship без отдельного подтверждения.
 
 Он помогает создать AI-агента, который работает не только в чате, а с обычной папкой Markdown-файлов на вашем компьютере. Эти файлы можно читать руками, открывать в Obsidian, смотреть в графе связей и переносить между инструментами.
+
+Agent Core — local-first: правила, протоколы и знания хранятся в обычных файлах на вашем компьютере, а AI host является интерфейсом, который читает эти файлы и следует approval-first.
+
+Основной ожидаемый AI host в штатном режиме — Codex app. Дополнительные hosts и optional Execution Profiles подключаются явно и не заменяют Agent Core.
 
 Главная идея:
 
@@ -32,15 +38,41 @@ Git и GitHub знать не обязательно. Достаточно ум�
 ## Что внутри
 
 - `AGENTS.md` — главные правила поведения агента.
+- `RTK.md` — optional policy использования RTK; входит в Boot Pack, но не требует установки.
 - `CLAUDE.md` — optional adapter для Claude-compatible среды; не заменяет `AGENTS.md`.
 - `agent/` — Agent Core: модель, протоколы, planning, политика журналов, справочные источники и work plans.
-- `.agents/skills/` — локальные procedural skills для Codex.
+- `agent/adapters/` — platform adapters для Windows, POSIX, WSL и macOS; не входят в Boot Pack.
+- `agent/protocols/deepseek-executor.md` — optional Execution Profile protocol v1.2; не активируется автоматически.
+- `.agents/skills/` — локальные procedural skills для Codex; protected skill-файлы не редактируются агентом напрямую.
 - `projects/_template/` — минимальный шаблон первого project layer.
 - `raw/` — место для исходных материалов, которые нельзя редактировать напрямую.
 - `output/` — временные результаты и черновики.
-- `docs/` — публичная документация.
+- `docs/` — публичная документация, включая platform routes, migration и publication checklist.
+- `.gitattributes` — LF-политика для текстовых файлов и binary policy для PNG.
 
 Реальные project layers, raw sources, runtime logs, output artifacts, archives, `.obsidian/` и `.DS_Store` не должны попадать в публичный Git.
+
+## Поддерживаемые платформы
+
+| Платформа | Platform adapter | Статус |
+|---|---|---|
+| Windows Native | `agent/adapters/windows/native.md` | Documented; Unverified |
+| Windows → WSL | `agent/adapters/windows/wsl-bridge.md` | Documented; Historical verified только для 2026-12-14, Codex v0.174.0; текущий шаблон Unverified |
+| Linux Native | `agent/adapters/posix/native.md` | Documented; Unverified |
+| WSL Native | `agent/adapters/posix/native.md` | Documented; Unverified |
+| macOS Native | `agent/adapters/posix/native.md` | Documented; Unverified |
+
+Один Agent Core, один репозиторий и одна версия. Различия платформ находятся в platform adapters; отдельные долгосрочные версии Agent Core для Windows и Linux не ведутся. Отдельные platform distributions допускаются только как производные одного release commit при отдельной доказанной необходимости. Наличие документации не означает статус `Runtime verified`.
+
+Проверки v2.1.0 статические и документационные; фактические runtime-проверки платформ не заявлялись. Историческая Windows → WSL проверка ограничена конфигурацией 2026-12-14, Codex v0.174.0.
+
+## Optional Execution Profiles
+
+Штатный режим действует без профиля. Optional `deepseek-led` зарегистрирован в `agent/index.md`, его протокол — `agent/protocols/deepseek-executor.md` v1.2. Регистрация не означает подключения или активации. Профиль подключается только после создания project layer отдельным согласованным изменением `project-context.md`; активация требует явного решения пользователя, совместимого фактического AI host и проверки Agent Core. Execution Profile не меняет фактический AI host. Наличие протокола или профиля не означает доступность DeepSeek, Codex или другого AI host. Подробности — `docs/installation.md` и `agent/protocols/project-layer-protocol.md`.
+
+## Optional RTK
+
+RTK не является обязательным условием Agent Core. `RTK.md` входит в Boot Pack как policy-документ; Boot его загружает, но не запускает RTK, не проверяет версию или сеть и не устанавливает зависимости. RTK не устанавливается и не обновляется автоматически; при отсутствии, несовместимости или неприемлемом преобразовании вывода допускается согласованный native fallback. Проверки доступности и версии выполняются в platform adapters.
 
 ## Быстрый старт через Codex
 
@@ -52,7 +84,7 @@ Git и GitHub знать не обязательно. Достаточно ум�
 
 ```text
 Скачай и разверни в эту папку шаблон локального агента из репозитория:
-https://github.com/TheMuleA/codex-agent-core-template
+https://github.com/siriusbetta/codex-agent-core-template
 
 Ничего не публикуй на GitHub.
 Если нужен доступ к интернету, терминалу или изменение файлов, сначала объясни действие и спроси подтверждение.
@@ -134,18 +166,20 @@ Obsidian не обязателен, но полезен для чтения Mark
 
 Папка `.obsidian/` является локальным состоянием пользователя и не должна попадать в Git.
 
-## Что входит в текущую версию v2.0.0
+## Что входит в текущую версию v2.1.0
 
-- Добавлен слой host adapters и `CLAUDE.md`.
-- Добавлена `logging-policy`.
-- Agent Core planning собран в `agent/planning.md`.
-- Добавлен `project-layer-protocol` для минимального создания первого проекта.
-- Добавлен маршрут работы с YouTube ссылками только по transcript.
-- Усилены правила protected skills, границы доверия к источникам, границы доступа и отдельного подтверждения Git/terminal.
-- `projects/_template/` упрощён до минимального стартового шаблона.
-- Журналы оставлены как пустой рабочий маршрут: реальные log-файлы могут отсутствовать в публичном шаблоне и создаются при первой подтверждённой записи.
+- Platform Adapter Layer для Windows Native, Windows → WSL, Linux Native, WSL Native и macOS Native; adapters не входят в Boot Pack.
+- Optional RTK policy `RTK.md`; Boot Pack содержит policy-документ, но не требует установки RTK.
+- Optional Execution Profiles и DeepSeek Executor Protocol v1.2; `deepseek-led` зарегистрирован, но не подключается и не активируется автоматически.
+- Публичный Delegation Protocol и optional Advisory Worker; Worker не предполагается доступным и не запускается автоматически.
+- Cross-platform документация: нейтральные backup-формулировки, различие Git repository / Git worktree backup, YouTube logical argument schema без универсального POSIX-пути или синтаксиса.
+- Обновления protected skills для YouTube и `propose-file-change`; прямое редактирование protected skills остаётся запрещённым.
+- `.gitattributes` с LF-политикой и binary-правилом для PNG.
+- Совместимость существующих Project Layers и migration guide v2.0.0 → v2.1.0.
 
 Описание текущего выпуска: `CHANGELOG.md`.
+
+Руководство миграции: `docs/migration-v2.0.0-to-v2.1.0.md`.
 
 ## Безопасность и приватность
 

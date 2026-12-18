@@ -234,6 +234,46 @@ Skill:
 
 Важно: YouTube URL является узким разрешением только на transcript-only получение субтитров для этой ссылки. Скачивание видео / аудио, установка зависимостей, cookies/browser profile, ASR и сохранение в vault требуют отдельного подтверждения.
 
+### TR-16 — Delegated Worker
+First route:
+- `agent/protocols/delegation-protocol.md`
+
+Protocols и справочник:
+- `agent/model/host-adapters.md` — роль внешнего исполнителя и границы AI host;
+- `agent/protocols/change-protocol.md`, `agent/protocols/logging-policy.md`, `agent/protocols/provenance-policy.md` — по типу задания и результата.
+
+Skill: отдельный skill не создаётся.
+
+Важно: Delegation Protocol — общая процедура делегирования. Advisory Worker — опциональная возможность конкретного развёртывания. DeepSeek может использоваться как Advisory Worker, только если он отдельно развёрнут, настроен и разрешён пользователем. Отсутствие Worker не блокирует Agent Core; наличие DeepSeek Executor не означает наличия Advisory Worker; Worker не запускается автоматически. Каждый запуск, задание и состав передаваемых данных согласуются отдельно; независимую приёмку выполняет текущий ответственный основной агент, участие Codex не предполагается обязательным, если он отсутствует или не определён текущим режимом.
+
+### TR-17 — Execution Profile / deepseek-led
+First route:
+- `agent/index.md` — канонический реестр;
+- `AGENTS.md`, раздел Execution Profiles;
+- `projects/<project_id>/project-context.md` после выбора active project.
+
+Protocols и справочник:
+- `agent/protocols/boot-protocol.md` — последовательность определения и активации профиля;
+- `agent/model/host-adapters.md` — совместимость host, identity и сосуществование режимов;
+- `agent/protocols/deepseek-executor.md` — только после явной активации режима пользователем.
+
+Skill: нет отдельного skill.
+
+Важно: Registered — в реестре; Enabled — явно подключён (`enabled: true`) к выбранному Project Layer; Active — Enabled, явно выбран пользователем для текущей сессии, чтение согласовано, фактический AI host совместим, конфликтов нет. Enabled не означает Active; `enabled: false` не Enabled/Active; профиль не активируется автоматически и не меняет фактический AI host. При несовместимом host — не активировать, не имитировать и не запускать внешний host автоматически. Поле `protocol` не разрешает произвольное чтение; неизвестный ID/несовпадение параметров — остановка и вопрос пользователя. Active не переносится в новую сессию; смена проекта деактивирует предыдущий профиль; деактивация сессии не меняет `project-context.md`; постоянное отключение — отдельное согласованное изменение.
+
+### TR-18 — Platform adapter / CLI route
+First route:
+- `agent/adapters/README.md`
+
+Protocols и справочник:
+- `agent/adapters/README.md` — выбор платформенного маршрута;
+- `agent/model/host-adapters.md` — разграничение AI host adapter и platform adapter.
+- `RTK.md` — политика RTK; проверки доступности — platform adapters.
+
+Skill: отдельный skill не создаётся.
+
+Важно: platform adapter не заменяет Agent Core и AI host adapter и не входит в Boot Pack. Выбор выполняется по фактической среде; при неопределённости — спросить пользователя, не угадывать и не запускать команду автоматически.
+
 ## Канонический порядок использования skills
 Для текущего проекта канонической картой project-scoped skills является этот файл.
 

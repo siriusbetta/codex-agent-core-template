@@ -32,8 +32,11 @@ flowchart TD
 
 ```text
 AGENTS.md
+RTK.md
+.gitattributes
 CLAUDE.md
 agent/
+  adapters/
   model/
   protocols/
   logs/
@@ -53,9 +56,15 @@ index.md
 
 `AGENTS.md` — главный файл правил. С него начинается новый чат.
 
+`RTK.md` — документ политики использования RTK; входит в Boot Pack как policy, но не означает установку RTK. Boot загружает документ политики и не запускает RTK, не проверяет версию, не инициирует терминальные команды, не проверяет сеть и не устанавливает зависимости.
+
+`.gitattributes` — политика окончаний строк для репозитория: текстовые файлы нормализуются к LF, PNG остаётся binary. Она обеспечивает воспроизводимость checkout под Windows и POSIX и не меняет правила Agent Core.
+
 `CLAUDE.md` — optional host adapter. Он не заменяет `AGENTS.md`.
 
 `agent/` — постоянная агентская часть. Здесь лежат правила, модели, протоколы, planning, work plans, logs policy и reference sources.
+
+`agent/adapters/` — platform adapters для Windows/POSIX/WSL/macOS команд, путей и проверок. Они дополняют Agent Core и AI host adapters, не заменяют их, не входят в Boot Pack и выбираются по фактической среде выполнения.
 
 `.agents/skills/` — процедурные skills для Codex. Они помогают агенту выполнять типовые действия: ingest, proposal, apply, lint, planning, query и session capture.
 
@@ -69,18 +78,25 @@ index.md
 
 `output/` — временные результаты, черновики и отчёты.
 
+## Execution Profiles (optional)
+
+Штатный режим действует без профиля. Execution Profile — optional протокол режима исполнения; он не входит в Boot Pack и не заменяет Agent Core. Канонический реестр — `agent/index.md`; зарегистрированный `deepseek-led` использует `agent/protocols/deepseek-executor.md` v1.2.
+
+Профиль проходит состояния `Registered` → `Enabled` → `Active` только в пределах выбранного Project Layer: регистрация не подключает профиль, подключение не активирует его, `enabled: false` не является Enabled/Active. Для подключения нужен Project Layer и отдельное согласованное изменение проектной конфигурации; существующие/приватные проекты не подключаются автоматически. Активация требует явного решения пользователя, согласованного чтения канонического протокола, совместимого фактического AI host и полной проверки Agent Core. Execution Profile не меняет фактический AI host; при конфликте или несовместимости профиль не активируется. Деактивация текущей сессии не изменяет `project-context.md`.
+
 ## Порядок boot
 
 Когда пользователь пишет `читай AGENTS.md`, агент читает минимальный boot-набор:
 
 1. `AGENTS.md`.
-2. `agent/protocols/boot-protocol.md`.
-3. `agent/protocols/logging-policy.md`.
-4. `agent/index.md`.
-5. `agent/model/agent-operating-model.md`.
-6. `agent/model/agent-vs-project.md`.
-7. `projects/index.md`.
-8. `projects/<project_id>/project-context.md`, только если active project выбран или в реестре доступен ровно один project layer.
+2. `RTK.md`.
+3. `agent/protocols/boot-protocol.md`.
+4. `agent/protocols/logging-policy.md`.
+5. `agent/index.md`.
+6. `agent/model/agent-operating-model.md`.
+7. `agent/model/agent-vs-project.md`.
+8. `projects/index.md`.
+9. `projects/<project_id>/project-context.md`, только если active project выбран или в реестре доступен ровно один project layer.
 
 Если есть только `projects/_template/`, агент не выбирает его как рабочий проект. Он задаёт onboarding-вопросы и предлагает создать реальный project layer.
 
@@ -121,8 +137,8 @@ Obsidian не управляет агентом, но помогает чело�
 
 Папка `.obsidian/` является локальным состоянием пользователя и не должна попадать в Git.
 
-## Возможная будущая адаптация
+## AI hosts и переносимость
 
-Template изначально сделан под Codex app. Но сама файловая архитектура может быть адаптирована под другие инструменты, если они умеют читать локальные файлы и соблюдать правила изменения.
+Основной ожидаемый AI host в штатном режиме — Codex app. Сама файловая архитектура может быть адаптирована под другие инструменты, если они умеют читать локальные файлы и соблюдать правила изменения.
 
-Дополнительные hosts подключаются через adapter files. Adapter не меняет канон Agent Core.
+Дополнительные AI hosts подключаются через host adapter files. Платформенные маршруты команд находятся в platform adapters; отдельные долгосрочные версии Agent Core для платформ не ведутся. Optional Execution Profiles не меняют фактический AI host и не запускают внешний host автоматически. Ни один из типов адаптеров или профилей не меняет канон Agent Core.

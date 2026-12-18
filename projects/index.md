@@ -39,8 +39,8 @@ projects/<project_id>/
 
 1. загружает Agent Core;
 2. читает этот registry как список доступных project layers;
-3. определяет active project по явному указанию пользователя или explicit default;
-4. спрашивает пользователя, если проектов несколько и default не задан;
+3. определяет active project по явному указанию пользователя или, если в реестре доступен ровно один project layer, использует его;
+4. спрашивает пользователя, если проектов несколько и active project не указан;
 5. читает только выбранный project layer и релевантные страницы;
 6. игнорирует остальные project layers, если пользователь явно не попросил comparison, migration, audit или multi-project work.
 

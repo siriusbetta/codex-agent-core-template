@@ -7,6 +7,7 @@
 
 ## Стартовые и справочные файлы
 - `AGENTS.md` - главный источник обязательных инвариантов поведения агента.
+- `RTK.md` - политика использования RTK; входит в Boot Pack; наличие файла не требует установки инструмента.
 - `README.md` - справка для пользователя о назначении проекта и порядке работы.
 - `index.md` - главный навигационный index vault.
 - `agent/index.md` - рабочий index Agent Core.
@@ -24,6 +25,7 @@
 - `agent/index.md` - входная карта Agent Core.
 - `agent/model/` - модель работы, граница Agent/Project, структура, термины, capability map.
 - `agent/protocols/` - рабочие протоколы Agent Core; конкретный protocol выбирается по задаче через [[agent/skills-index|Task Router]] или по имени файла внутри папки.
+- `agent/adapters/` - platform adapters для Windows/POSIX/WSL/macOS; не входят в Boot Pack.
 - `agent/reference-sources.md` и `agent/model/project-brief.md` - public rationale, reference material и архитектурный контекст; не входят в обязательный Boot Pack.
 - `agent/logs/` - журналы Agent Core / infrastructure scope.
 - `agent/planning.md` - единый рабочий файл Agent Core / infrastructure planning.
